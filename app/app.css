@@ -1,40 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-    /* Surfaces — warm drafting vellum & chalk */
-    --color-background: #f6f3ee;
+    /* Surfaces — cool architectural alabaster & chalk */
+    --color-background: #f2f4f3;
     --color-surface: #ffffff;
-    --color-surface-muted: #efece6;
-    --color-surface-highlight: #e7e2d9;
+    --color-surface-muted: #e8ecea;
+    --color-surface-highlight: #dde3e0;
 
-    /* Ink */
-    --color-foreground: #161614;
-    --color-ink-muted: #5c5b55;
-    --color-ink-subtle: #8e8c84;
+    /* Ink — deep obsidian-pine */
+    --color-foreground: #101916;
+    --color-ink-muted: #52605b;
+    --color-ink-subtle: #7d8c86;
 
     /* Borders */
-    --color-line: #e2ddd4;
-    --color-line-strong: #cbc4b8;
+    --color-line: #d6ddd9;
+    --color-line-strong: #bdc7c2;
 
-    /* Accents — architectural terracotta & blueprint slate */
-    --color-primary: #c85a32;
-    --color-primary-hover: #b14a25;
-    --color-primary-soft: #f4e4dc;
-    --color-secondary: #2f4858;
-    --color-secondary-soft: #e3eaee;
+    /* Accents — deep teal & blueprint navy */
+    --color-primary: #0f766e;
+    --color-primary-hover: #0d5c56;
+    --color-primary-soft: #e0f2ef;
+    --color-secondary: #1e3a5f;
+    --color-secondary-soft: #e6eef7;
 
     /* Status */
-    --color-success: #2f6b4f;
+    --color-success: #15803d;
 
     /* Typography */
-    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Shadows — restrained studio depth */
-    --shadow-hairline: 0 1px 2px rgba(22, 22, 20, 0.04);
-    --shadow-card: 0 1px 2px rgba(22, 22, 20, 0.04), 0 8px 24px -12px rgba(22, 22, 20, 0.08);
-    --shadow-panel: 0 2px 6px rgba(22, 22, 20, 0.04), 0 24px 48px -24px rgba(22, 22, 20, 0.14);
+    /* Shadows — cool studio depth */
+    --shadow-hairline: 0 1px 2px rgba(16, 25, 22, 0.04);
+    --shadow-card: 0 1px 2px rgba(16, 25, 22, 0.04), 0 8px 24px -12px rgba(16, 25, 22, 0.09);
+    --shadow-panel: 0 2px 6px rgba(16, 25, 22, 0.04), 0 24px 48px -24px rgba(16, 25, 22, 0.14);
 }
 
 @layer base {
@@ -468,23 +468,15 @@
             @apply pt-32 pb-20 px-6 max-w-7xl mx-auto flex flex-col items-center text-center;
 
             .announce {
-                @apply mb-9 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-line shadow-hairline;
+                @apply mb-7 inline-flex items-center gap-3 text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-ink-muted;
 
-                .dot {
-                    @apply w-2 h-2 rounded-full bg-primary/20 flex items-center justify-center;
-
-                    .pulse {
-                        @apply w-1.5 h-1.5 rounded-full bg-primary;
-                    }
-                }
-
-                p {
-                    @apply text-[10px] font-mono font-medium uppercase tracking-[0.16em] text-ink-muted;
+                .eyebrow-rule {
+                    @apply w-6 h-px bg-line-strong;
                 }
             }
 
             h1 {
-                @apply text-6xl md:text-[5.75rem] font-serif font-normal leading-[0.94] tracking-[-0.03em] text-foreground mb-7 max-w-4xl mx-auto;
+                @apply text-5xl sm:text-6xl md:text-[5.25rem] font-serif font-normal leading-[1.02] tracking-[-0.02em] text-foreground mb-7 max-w-4xl mx-auto;
             }
 
             .subtitle {
@@ -507,28 +499,35 @@
                 }
             }
 
-            /* Architectural drafting mat */
+            /* Airy sage-mint blueprint drafting mat */
             .upload-shell {
-                @apply w-full max-w-5xl mx-auto relative rounded-xl overflow-hidden bg-surface-muted border border-line p-6 md:p-14 flex items-center justify-center min-h-100;
+                @apply w-full max-w-5xl mx-auto relative rounded-2xl overflow-hidden border border-teal-800/15 p-6 md:p-14 flex items-center justify-center min-h-96 shadow-hairline;
+
+                background: linear-gradient(
+                    180deg,
+                    rgba(186, 224, 214, 0.6) 0%,
+                    rgba(222, 238, 233, 0.45) 55%,
+                    rgba(248, 250, 249, 0.9) 100%
+                );
 
                 .grid-overlay {
                     @apply absolute inset-0 pointer-events-none;
 
                     background-image:
-                        linear-gradient(rgba(47, 72, 88, 0.08) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(47, 72, 88, 0.08) 1px, transparent 1px);
-                    background-size: 48px 48px;
-                    mask-image: radial-gradient(ellipse at center, black 55%, transparent 100%);
+                        linear-gradient(rgba(30, 58, 95, 0.16) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(30, 58, 95, 0.16) 1px, transparent 1px);
+                    background-size: 52px 52px;
+                    mask-image: linear-gradient(to bottom, black 50%, rgba(0, 0, 0, 0.18) 100%);
                 }
 
                 .upload-card {
-                    @apply relative w-full max-w-xl bg-surface rounded-xl shadow-panel overflow-hidden border border-line p-7 md:p-8 z-10;
+                    @apply relative w-full max-w-xl bg-surface rounded-xl shadow-panel overflow-hidden border border-line/80 px-7 py-8 md:px-10 md:py-9 z-10;
 
                     .upload-head {
-                        @apply text-center mb-6;
+                        @apply text-center mb-5;
 
                         .upload-icon {
-                            @apply w-11 h-11 bg-surface-muted border border-line rounded-md flex items-center justify-center mx-auto mb-3.5;
+                            @apply w-11 h-11 bg-primary-soft border border-primary/15 rounded-full flex items-center justify-center mx-auto mb-3.5;
 
                             .icon {
                                 @apply text-primary w-5 h-5;
