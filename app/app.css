@@ -1,15 +1,672 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    /* Surfaces — warm drafting vellum & chalk */
+    --color-background: #f6f3ee;
+    --color-surface: #ffffff;
+    --color-surface-muted: #efece6;
+    --color-surface-highlight: #e7e2d9;
+
+    /* Ink */
+    --color-foreground: #161614;
+    --color-ink-muted: #5c5b55;
+    --color-ink-subtle: #8e8c84;
+
+    /* Borders */
+    --color-line: #e2ddd4;
+    --color-line-strong: #cbc4b8;
+
+    /* Accents — architectural terracotta & blueprint slate */
+    --color-primary: #c85a32;
+    --color-primary-hover: #b14a25;
+    --color-primary-soft: #f4e4dc;
+    --color-secondary: #2f4858;
+    --color-secondary-soft: #e3eaee;
+
+    /* Status */
+    --color-success: #2f6b4f;
+
+    /* Typography */
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Shadows — restrained studio depth */
+    --shadow-hairline: 0 1px 2px rgba(22, 22, 20, 0.04);
+    --shadow-card: 0 1px 2px rgba(22, 22, 20, 0.04), 0 8px 24px -12px rgba(22, 22, 20, 0.08);
+    --shadow-panel: 0 2px 6px rgba(22, 22, 20, 0.04), 0 24px 48px -24px rgba(22, 22, 20, 0.14);
 }
 
-html,
-body {
-  @apply bg-white dark:bg-gray-950;
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-background);
+    }
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: var(--color-primary-soft);
+        color: var(--color-foreground);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-serif);
+        letter-spacing: -0.02em;
+    }
+
+    /* Refined Scrollbar */
+    ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-background);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-line-strong);
+        border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-ink-subtle);
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center rounded-md font-medium transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-45 disabled:cursor-not-allowed;
+
+        &.btn--primary {
+            @apply bg-foreground text-background hover:bg-primary border border-foreground hover:border-primary shadow-hairline;
+        }
+
+        &.btn--accent {
+            @apply bg-primary text-white hover:bg-primary-hover border border-primary hover:border-primary-hover shadow-hairline;
+        }
+
+        &.btn--secondary {
+            @apply bg-surface text-foreground border border-line hover:border-line-strong hover:bg-surface-muted shadow-hairline;
+        }
+
+        &.btn--ghost {
+            @apply text-ink-muted hover:text-foreground hover:bg-foreground/5;
+        }
+
+        &.btn--outline {
+            @apply bg-transparent border border-line-strong text-foreground hover:bg-foreground hover:text-background hover:border-foreground;
+        }
+
+        &.btn--sm {
+            @apply px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.12em];
+        }
+
+        &.btn--md {
+            @apply px-5 py-2.5 text-sm;
+        }
+
+        &.btn--lg {
+            @apply px-7 py-3 text-xs font-mono uppercase tracking-[0.14em] font-medium;
+        }
+
+        &.btn--full {
+            @apply w-full;
+        }
+    }
+
+    .card {
+        @apply bg-surface border border-line rounded-xl p-6 shadow-card;
+
+        .header {
+            @apply flex justify-between items-center mb-4 pb-3 border-b border-line;
+
+            h3 {
+                @apply text-xl font-serif font-normal text-foreground;
+            }
+        }
+    }
+
+    .navbar {
+        @apply fixed top-0 inset-x-0 z-50 bg-background/85 backdrop-blur-md border-b border-line;
+
+        .inner {
+            @apply max-w-7xl mx-auto px-6 h-16 flex items-center justify-between;
+
+            .left {
+                @apply flex items-center gap-7;
+
+                .brand {
+                    @apply flex items-center gap-2.5 cursor-pointer transition-opacity duration-200 hover:opacity-80;
+
+                    .logo-mark {
+                        @apply w-8 h-8 rounded-md bg-foreground text-background flex items-center justify-center shadow-hairline transition-colors duration-200;
+                    }
+
+                    .logo {
+                        @apply w-4 h-4 text-background;
+                    }
+
+                    .name {
+                        @apply text-2xl font-serif font-normal text-foreground tracking-[-0.02em] leading-none;
+                    }
+
+                    &:hover .logo-mark {
+                        @apply bg-primary;
+                    }
+                }
+
+                .divider {
+                    @apply hidden md:block h-4 w-px bg-line-strong;
+                }
+
+                .links {
+                    @apply hidden md:flex items-center gap-6 list-none m-0 p-0;
+
+                    li {
+                        @apply flex items-center;
+                    }
+
+                    a {
+                        @apply text-[13px] font-medium text-ink-muted hover:text-foreground transition-colors relative py-1;
+
+                        &::after {
+                            content: "";
+                            @apply absolute left-0 right-0 bottom-0 h-px bg-primary scale-x-0 origin-left transition-transform duration-200;
+                        }
+
+                        &:hover::after {
+                            @apply scale-x-100;
+                        }
+                    }
+                }
+            }
+
+            .actions {
+                @apply flex items-center gap-4;
+
+                .greeting {
+                    @apply text-[11px] font-mono uppercase tracking-[0.12em] text-ink-subtle;
+                }
+
+                .btn {
+                    @apply rounded-md;
+                }
+
+                .login {
+                    @apply text-[11px] font-mono font-medium uppercase tracking-[0.12em] text-foreground hover:text-primary transition-colors;
+                }
+
+                .cta {
+                    @apply inline-flex items-center justify-center rounded-md font-mono font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-45 disabled:cursor-not-allowed px-4 py-2 text-[11px] uppercase tracking-[0.12em] bg-foreground text-background hover:bg-primary;
+                }
+            }
+        }
+    }
+
+    .auth-modal {
+        @apply absolute inset-0 z-60 flex items-center justify-center bg-foreground/35 backdrop-blur-sm p-4;
+
+        .panel {
+            @apply bg-surface rounded-xl shadow-panel max-w-md w-full p-8 text-center border border-line;
+
+            .icon {
+                @apply w-11 h-11 bg-primary-soft rounded-md border border-primary/20 flex items-center justify-center mx-auto mb-5;
+
+                .alert {
+                    @apply text-primary w-5 h-5;
+                }
+            }
+
+            h3 {
+                @apply text-3xl font-serif font-normal text-foreground mb-2;
+            }
+
+            p {
+                @apply text-ink-muted text-sm mb-7 leading-relaxed;
+            }
+
+            .actions {
+                @apply flex flex-col gap-2.5;
+
+                .confirm {
+                    @apply bg-foreground hover:bg-primary text-background;
+                }
+
+                .cancel {
+                    @apply text-[11px] font-mono uppercase tracking-[0.12em] text-ink-subtle hover:text-foreground mt-2 transition-colors;
+                }
+            }
+        }
+    }
+
+    .upload {
+        @apply w-full;
+
+        .dropzone {
+            @apply relative h-52 rounded-lg border border-dashed border-line-strong bg-background/70 transition-colors duration-200 flex flex-col items-center justify-center cursor-pointer hover:border-foreground hover:bg-surface-muted/70;
+
+            &.is-dragging {
+                @apply border-primary bg-primary-soft/60 border-solid;
+
+                .drop-icon {
+                    @apply bg-primary text-white border-primary;
+                }
+            }
+
+            .drop-input {
+                @apply absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10;
+            }
+
+            .drop-content {
+                @apply flex flex-col items-center pointer-events-none px-4;
+
+                .drop-icon {
+                    @apply w-11 h-11 rounded-md border border-line bg-surface flex items-center justify-center mb-4 transition-colors duration-200 text-ink-muted shadow-hairline;
+                }
+
+                p {
+                    @apply text-foreground font-medium text-sm mb-1;
+                }
+
+                .help {
+                    @apply text-ink-subtle text-[11px] font-mono tracking-wide;
+                }
+            }
+
+            &:not(.is-dragging):hover .drop-icon {
+                @apply border-foreground text-foreground;
+            }
+        }
+
+        .upload-status {
+            @apply h-52 rounded-lg border border-line bg-surface p-6 flex flex-col justify-center relative overflow-hidden;
+
+            .status-content {
+                @apply relative z-10 flex flex-col items-center justify-center text-center;
+
+                .status-icon {
+                    @apply w-11 h-11 rounded-md bg-surface-muted flex items-center justify-center text-foreground mb-3.5 border border-line;
+
+                    .check {
+                        @apply text-success;
+                    }
+                }
+
+                h3 {
+                    @apply text-foreground font-sans font-medium text-sm truncate max-w-full px-4;
+                }
+
+                .progress {
+                    @apply w-full max-w-56 h-1 bg-surface-highlight rounded-full mt-4 overflow-hidden;
+
+                    .bar {
+                        @apply h-full bg-primary transition-all duration-300 ease-out;
+                    }
+                }
+
+                .status-text {
+                    @apply text-ink-subtle text-[10px] font-mono uppercase tracking-[0.14em] mt-2.5;
+                }
+            }
+        }
+    }
+
+    .visualizer {
+        @apply min-h-screen bg-background pt-6 pb-12 px-4 md:px-6 flex flex-col items-center font-sans relative;
+
+        .topbar {
+            @apply w-full max-w-6xl flex items-center justify-between mb-6 pb-4 border-b border-line px-1;
+
+            .brand {
+                @apply flex items-center gap-2.5 cursor-pointer;
+
+                .logo {
+                    @apply w-5 h-5 text-foreground;
+                }
+
+                .name {
+                    @apply text-2xl font-serif font-normal text-foreground tracking-[-0.02em];
+                }
+            }
+
+            .exit {
+                @apply text-ink-muted hover:text-foreground hover:bg-surface-muted;
+
+                .icon {
+                    @apply w-4 h-4 mr-2;
+                }
+            }
+        }
+
+        .content {
+            @apply w-full max-w-6xl grid grid-cols-1 gap-6;
+        }
+
+        .panel {
+            @apply bg-surface rounded-xl border border-line shadow-panel overflow-hidden;
+
+            .panel-header {
+                @apply flex flex-col md:flex-row md:items-center md:justify-between gap-4 px-6 py-5 border-b border-line;
+
+                .panel-meta {
+                    p {
+                        @apply text-[10px] font-mono uppercase tracking-[0.16em] text-ink-subtle mb-1;
+                    }
+
+                    h2 {
+                        @apply text-3xl font-serif font-normal text-foreground leading-none;
+                    }
+
+                    h3 {
+                        @apply text-2xl font-serif font-normal text-foreground leading-none;
+                    }
+
+                    .note {
+                        @apply text-xs text-ink-muted mt-1.5;
+                    }
+                }
+
+                .panel-actions {
+                    @apply flex flex-wrap items-center gap-2.5;
+
+                    .export {
+                        @apply bg-primary text-white hover:bg-primary-hover h-9 border border-primary shadow-hairline;
+                    }
+
+                    .share {
+                        @apply bg-foreground text-background h-9 border border-foreground shadow-hairline hover:bg-foreground/85;
+                    }
+                }
+            }
+
+            .render-area {
+                @apply relative bg-surface-muted min-h-105;
+
+                .render-img {
+                    @apply w-full h-full object-contain transition-all duration-700 opacity-100 scale-100;
+                }
+
+                &.is-processing {
+                    .render-img {
+                        @apply opacity-45 blur-sm scale-[1.02];
+                    }
+                }
+
+                .render-placeholder {
+                    @apply w-full h-full flex items-center justify-center;
+                }
+
+                .render-fallback {
+                    @apply w-full h-full object-contain opacity-50;
+                }
+
+                .render-overlay {
+                    @apply absolute inset-0 flex flex-col items-center justify-center z-30 bg-background/70 backdrop-blur-sm transition-opacity duration-300;
+
+                    .rendering-card {
+                        @apply bg-surface px-7 py-5 rounded-lg border border-line flex flex-col items-center shadow-panel;
+
+                        .spinner {
+                            @apply w-7 h-7 mb-3 animate-spin text-primary;
+                        }
+
+                        .title {
+                            @apply text-sm font-medium text-foreground;
+                        }
+
+                        .subtitle {
+                            @apply text-[11px] font-mono text-ink-subtle mt-1;
+                        }
+                    }
+                }
+            }
+
+            &.compare {
+                @apply shadow-card;
+
+                .panel-header {
+                    @apply flex items-center justify-between;
+
+                    .hint {
+                        @apply text-[11px] font-mono uppercase tracking-[0.1em] text-ink-subtle;
+                    }
+                }
+
+                .compare-stage {
+                    @apply relative bg-surface-muted overflow-hidden;
+                }
+
+                .compare-fallback {
+                    @apply flex items-center justify-center;
+                }
+
+                .compare-img {
+                    @apply w-full h-auto object-contain;
+                }
+            }
+        }
+    }
+
+    .home {
+        @apply min-h-screen bg-background relative overflow-x-hidden text-foreground;
+
+        .hero {
+            @apply pt-32 pb-20 px-6 max-w-7xl mx-auto flex flex-col items-center text-center;
+
+            .announce {
+                @apply mb-9 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface border border-line shadow-hairline;
+
+                .dot {
+                    @apply w-2 h-2 rounded-full bg-primary/20 flex items-center justify-center;
+
+                    .pulse {
+                        @apply w-1.5 h-1.5 rounded-full bg-primary;
+                    }
+                }
+
+                p {
+                    @apply text-[10px] font-mono font-medium uppercase tracking-[0.16em] text-ink-muted;
+                }
+            }
+
+            h1 {
+                @apply text-6xl md:text-[5.75rem] font-serif font-normal leading-[0.94] tracking-[-0.03em] text-foreground mb-7 max-w-4xl mx-auto;
+            }
+
+            .subtitle {
+                @apply max-w-xl mx-auto text-[13px] md:text-sm text-ink-muted mb-10 leading-relaxed;
+            }
+
+            .actions {
+                @apply flex flex-col sm:flex-row gap-3 justify-center mb-16;
+
+                .cta {
+                    @apply inline-flex items-center justify-center rounded-md transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background px-7 py-3 text-[11px] font-mono uppercase tracking-[0.14em] font-medium bg-foreground text-background hover:bg-primary shadow-hairline;
+
+                    .icon {
+                        @apply ml-2.5 w-3.5 h-3.5;
+                    }
+                }
+
+                .demo {
+                    @apply px-7 py-3 bg-surface border border-line text-foreground rounded-md hover:border-line-strong hover:bg-surface-muted transition-colors duration-200 text-[11px] font-mono uppercase tracking-[0.14em] font-medium;
+                }
+            }
+
+            /* Architectural drafting mat */
+            .upload-shell {
+                @apply w-full max-w-5xl mx-auto relative rounded-xl overflow-hidden bg-surface-muted border border-line p-6 md:p-14 flex items-center justify-center min-h-100;
+
+                .grid-overlay {
+                    @apply absolute inset-0 pointer-events-none;
+
+                    background-image:
+                        linear-gradient(rgba(47, 72, 88, 0.08) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(47, 72, 88, 0.08) 1px, transparent 1px);
+                    background-size: 48px 48px;
+                    mask-image: radial-gradient(ellipse at center, black 55%, transparent 100%);
+                }
+
+                .upload-card {
+                    @apply relative w-full max-w-xl bg-surface rounded-xl shadow-panel overflow-hidden border border-line p-7 md:p-8 z-10;
+
+                    .upload-head {
+                        @apply text-center mb-6;
+
+                        .upload-icon {
+                            @apply w-11 h-11 bg-surface-muted border border-line rounded-md flex items-center justify-center mx-auto mb-3.5;
+
+                            .icon {
+                                @apply text-primary w-5 h-5;
+                            }
+                        }
+
+                        h3 {
+                            @apply text-2xl font-serif font-normal text-foreground;
+                        }
+
+                        p {
+                            @apply text-ink-muted text-sm mt-1;
+                        }
+                    }
+                }
+            }
+        }
+
+        .projects {
+            @apply py-24 bg-surface relative border-t border-b border-line;
+
+            .section-inner {
+                @apply max-w-7xl mx-auto px-6;
+
+                .section-head {
+                    @apply flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-line gap-6;
+
+                    .copy {
+                        @apply max-w-xl;
+
+                        h2 {
+                            @apply text-4xl md:text-5xl font-serif font-normal text-foreground mb-3;
+                        }
+
+                        p {
+                            @apply text-ink-muted text-base leading-relaxed;
+                        }
+                    }
+                }
+
+                .loading {
+                    @apply flex items-center justify-center text-xs font-mono uppercase tracking-[0.14em] text-ink-subtle py-12;
+                }
+
+                .projects-grid {
+                    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7;
+
+                    .project-card {
+                        @apply relative bg-surface rounded-lg overflow-hidden border border-line hover:border-line-strong shadow-hairline hover:shadow-card transition-all duration-300 cursor-pointer flex flex-col h-full;
+
+                        .preview {
+                            @apply aspect-4/3 overflow-hidden bg-surface-muted relative;
+
+                            img {
+                                @apply w-full h-full object-cover transition-transform duration-700 ease-out;
+                            }
+
+                            .badge {
+                                @apply absolute top-3 left-3 bg-background/90 backdrop-blur-sm px-2.5 py-1 rounded border border-line;
+
+                                span {
+                                    @apply text-[10px] font-mono font-medium uppercase tracking-[0.14em] text-foreground;
+                                }
+                            }
+                        }
+
+                        .card-body {
+                            @apply px-5 py-4 flex justify-between items-center bg-surface border-t border-line grow;
+
+                            h3 {
+                                @apply text-xl font-serif font-normal text-foreground transition-colors duration-200;
+                            }
+
+                            .meta {
+                                @apply flex items-center text-ink-subtle text-[11px] mt-0.5 gap-2;
+
+                                span {
+                                    @apply font-mono uppercase tracking-wide;
+                                }
+
+                                span:last-child {
+                                    @apply text-ink-subtle text-[10px] uppercase tracking-[0.12em];
+                                }
+                            }
+
+                            .arrow {
+                                @apply w-9 h-9 rounded-full bg-background border border-line flex items-center justify-center text-ink-muted transition-colors duration-200 shrink-0;
+                            }
+                        }
+
+                        &:hover {
+                            .preview img {
+                                @apply scale-[1.03];
+                            }
+
+                            .card-body h3 {
+                                @apply text-primary;
+                            }
+
+                            .card-body .arrow {
+                                @apply bg-foreground text-background border-foreground;
+                            }
+                        }
+                    }
+
+                    .empty {
+                        @apply col-span-full rounded-lg border border-dashed border-line-strong bg-background p-12 text-center text-xs font-mono uppercase tracking-[0.12em] text-ink-subtle;
+                    }
+                }
+            }
+        }
+
+        .partners {
+            @apply py-14 bg-background;
+
+            .section-inner {
+                @apply max-w-7xl mx-auto px-6;
+
+                .logos {
+                    @apply grid grid-cols-2 md:grid-cols-5 gap-8 items-center;
+                }
+
+                .logo-item {
+                    @apply flex items-center justify-center gap-2 cursor-pointer text-ink-subtle hover:text-foreground transition-colors duration-200;
+
+                    span {
+                        @apply font-medium text-lg tracking-tight;
+                    }
+                }
+            }
+        }
+    }
+
+    .visualizer-route {
+        @apply min-h-screen bg-background flex items-center justify-center;
+
+        &.loading {
+            @apply text-xs font-mono uppercase tracking-[0.14em] text-ink-subtle;
+        }
+    }
 }
