@@ -7,6 +7,11 @@ export const STORAGE_PATHS = {
     RENDERS: "roomify/renders",
 } as const;
 
+// Upload Constraints
+export const MAX_UPLOAD_SIZE_MB = 10;
+export const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
+export const ACCEPTED_IMAGE_EXTENSIONS = ".jpg,.jpeg,.png";
+
 // Timing Constants (in milliseconds)
 export const SHARE_STATUS_RESET_DELAY_MS = 1500;
 export const PROGRESS_INCREMENT = 15;

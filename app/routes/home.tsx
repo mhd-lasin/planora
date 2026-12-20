@@ -4,6 +4,7 @@ import type { Route } from "./+types/home";
 import Navbar from "../../components/Navbar";
 import Button from "../../components/ui/Button";
 import Upload from "../../components/Upload";
+import { MAX_UPLOAD_SIZE_MB } from "../../lib/constants";
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -125,7 +126,9 @@ export default function Home() {
   const handleUploadComplete = async (base64Image: string) => {
     const newId = Date.now().toString();
 
-    navigate(`/visualizer/${newId}`);
+    navigate(`/visualizer/${newId}`, {
+      state: { sourceImage: base64Image },
+    });
 
     return true;
   };
@@ -169,7 +172,7 @@ export default function Home() {
                 <Layers className="icon" strokeWidth={1.75} />
               </div>
               <h3>Upload your floor plan</h3>
-              <p>Supports JPG, PNG, formats up to 10MB</p>
+              <p>Supports JPG, PNG formats up to {MAX_UPLOAD_SIZE_MB} MB</p>
             </div>
 
             <Upload onComplete={handleUploadComplete} />
