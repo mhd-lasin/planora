@@ -1,9 +1,12 @@
 import { ArrowRight, ArrowUpRight, Clock, Layers } from "lucide-react";
+import { useNavigate } from "react-router";
 import type { Route } from "./+types/home";
 import Navbar from "../../components/Navbar";
 import Button from "../../components/ui/Button";
+import Upload from "../../components/Upload";
+import { MAX_UPLOAD_SIZE_MB } from "../../lib/constants";
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ }: Route.MetaArgs) {
   return [
     { title: "Planora — Architectural Floor Plan Visualizer" },
     {
@@ -118,6 +121,18 @@ function FloorPlanPreview() {
 }
 
 export default function Home() {
+  const navigate = useNavigate();
+
+  const handleUploadComplete = async (base64Image: string) => {
+    const newId = Date.now().toString();
+
+    navigate(`/visualizer/${newId}`, {
+      state: { sourceImage: base64Image },
+    });
+
+    return true;
+  };
+
   return (
     <div className="home">
       <Navbar />
@@ -157,12 +172,10 @@ export default function Home() {
                 <Layers className="icon" strokeWidth={1.75} />
               </div>
               <h3>Upload your floor plan</h3>
-              <p>Supports JPG, PNG, formats up to 10MB</p>
+              <p>Supports JPG, PNG formats up to {MAX_UPLOAD_SIZE_MB} MB</p>
             </div>
 
-            <p className="text-center text-sm font-medium text-foreground">
-              Upload images
-            </p>
+            <Upload onComplete={handleUploadComplete} />
           </div>
         </div>
       </section>
