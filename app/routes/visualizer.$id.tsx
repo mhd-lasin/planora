@@ -1,20 +1,20 @@
 import { Link, useLocation, useParams } from "react-router";
 import { ArrowLeft, Box } from "lucide-react";
+import { isHostedUrl } from "../../lib/utils";
 
-interface VisualizerLocationState {
-  sourceImage?: string;
-}
+const isDisplayableImageUrl = (value: unknown): value is string =>
+  typeof value === "string" &&
+  (isHostedUrl(value) || /^data:image\/(png|jpeg);base64,/i.test(value));
 
 const VisualizerId = () => {
   const { id } = useParams();
   const location = useLocation();
-  const state = location.state as VisualizerLocationState | null;
-  const rawSourceImage = state?.sourceImage;
-  const sourceImage =
-    typeof rawSourceImage === "string" &&
-    /^data:image\/(png|jpeg);base64,/i.test(rawSourceImage)
-      ? rawSourceImage
-      : null;
+  const { initialImage, name } =
+    (location.state as VisualizerLocationState | null) || {};
+
+  const safeInitialImage = isDisplayableImageUrl(initialImage)
+    ? initialImage
+    : null;
 
   return (
     <div className="visualizer">
@@ -34,28 +34,27 @@ const VisualizerId = () => {
         <section className="panel">
           <div className="panel-header">
             <div className="panel-meta">
-              <p>Preview Session · {id}</p>
-              <h2>Floor Plan Preview</h2>
-              <p className="note">
-                This preview is held in memory for this session only and is not
-                persisted on refresh.
-              </p>
+              <p>Project · {id}</p>
+              <h2>{name || "Untitled Project"}</h2>
+              <p className="note">Source Image</p>
             </div>
           </div>
 
           <div className="render-area">
-            {sourceImage ? (
-              <img
-                src={sourceImage}
-                alt="Uploaded floor plan preview"
-                className="render-img"
-              />
+            {safeInitialImage ? (
+              <div className="image-container w-full h-full">
+                <img
+                  src={safeInitialImage}
+                  alt={name || "Source floor plan"}
+                  className="render-img"
+                />
+              </div>
             ) : (
               <div className="render-placeholder p-10 text-center">
                 <div>
                   <p className="text-sm text-ink-muted mb-4">
                     No floor plan is attached to this session. Upload a JPG or
-                    PNG from the home page to preview it here.
+                    PNG from the home page to visualize it here.
                   </p>
                   <Link to="/" className="btn btn--primary btn--sm">
                     Upload Floor Plan
