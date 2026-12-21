@@ -9,24 +9,36 @@ import {
   isHostedUrl,
 } from "./utils";
 
+let pendingHostingConfig: Promise<HostingConfig | null> | null = null;
+
 export const getOrCreateHostingConfig =
   async (): Promise<HostingConfig | null> => {
-    const existing = (await puter.kv.get(
-      HOSTING_CONFIG_KEY,
-    )) as HostingConfig | null;
+    if (pendingHostingConfig) return pendingHostingConfig;
 
-    if (existing?.subdomain) return { subdomain: existing.subdomain };
+    pendingHostingConfig = (async () => {
+      try {
+        const existing = (await puter.kv.get(
+          HOSTING_CONFIG_KEY,
+        )) as HostingConfig | null;
 
-    const subdomain = createHostingSlug();
+        if (existing?.subdomain) return { subdomain: existing.subdomain };
 
-    try {
-      const created = await puter.hosting.create(subdomain, ".");
+        const subdomain = createHostingSlug();
+        const created = await puter.hosting.create(subdomain, ".");
+        const record: HostingConfig = { subdomain: created.subdomain };
 
-      return { subdomain: created.subdomain };
-    } catch (e) {
-      console.warn(`Could not find subdomain: ${e}`);
-      return null;
-    }
+        await puter.kv.set(HOSTING_CONFIG_KEY, record);
+
+        return record;
+      } catch (e) {
+        console.warn(`Could not resolve hosting subdomain: ${e}`);
+        return null;
+      } finally {
+        pendingHostingConfig = null;
+      }
+    })();
+
+    return pendingHostingConfig;
   };
 
 export const uploadImageToHosting = async ({
@@ -35,8 +47,8 @@ export const uploadImageToHosting = async ({
   projectId,
   label,
 }: StoreHostedImageParams): Promise<HostedAsset | null> => {
-  if (!hosting || !url) return null;
-  if (isHostedUrl(url)) return { url };
+  if (!hosting?.subdomain || !url) return null;
+  if (isHostedUrl(url, hosting.subdomain)) return { url };
 
   try {
     const resolved =
@@ -57,8 +69,10 @@ export const uploadImageToHosting = async ({
       type: contentType,
     });
 
-    await puter.fs.mkdir(dir, { createMissingParents: true });
-    await puter.fs.write(filePath, uploadFile);
+    await puter.fs.write(filePath, uploadFile, {
+      createMissingParents: true,
+      overwrite: true,
+    });
 
     const hostedUrl = getHostedUrl({ subdomain: hosting.subdomain }, filePath);
     return hostedUrl ? { url: hostedUrl } : null;
