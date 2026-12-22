@@ -3,9 +3,9 @@ export const PUTER_TEST_MODE = import.meta.env.VITE_PUTER_TEST_MODE === "true";
 
 // Storage Paths
 export const STORAGE_PATHS = {
-    ROOT: "roomify",
-    SOURCES: "roomify/sources",
-    RENDERS: "roomify/renders",
+    ROOT: "planora",
+    SOURCES: "planora/sources",
+    RENDERS: "planora/renders",
 } as const;
 
 // Upload Constraints
