@@ -1,4 +1,5 @@
 export const PUTER_WORKER_URL = import.meta.env.VITE_PUTER_WORKER_URL || "";
+export const PUTER_TEST_MODE = import.meta.env.VITE_PUTER_TEST_MODE === "true";
 
 // Storage Paths
 export const STORAGE_PATHS = {
@@ -29,7 +30,7 @@ export const UNAUTHORIZED_STATUSES = [401, 403];
 // Image Dimensions
 export const IMAGE_RENDER_DIMENSION = 1024;
 
-export const ROOMIFY_RENDER_PROMPT = `
+export const PLANORA_RENDER_PROMPT = `
 TASK: Convert the input 2D floor plan into a **photorealistic, top‑down 3D architectural render**.
 
 STRICT REQUIREMENTS (do not violate):
