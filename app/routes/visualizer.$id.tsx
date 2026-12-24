@@ -8,9 +8,14 @@ import {
   RefreshCcw,
   Share2,
 } from "lucide-react";
+import {
+  ReactCompareSlider,
+  ReactCompareSliderImage,
+} from "react-compare-slider";
 import Button from "../../components/ui/Button";
 import { generate3DView } from "../../lib/ai.action";
 import { createProject, getProjectById } from "../../lib/puter.actions";
+import { fetchBlobFromUrl } from "../../lib/utils";
 
 const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) return error.message;
@@ -36,6 +41,41 @@ const VisualizerId = () => {
   const [currentImage, setCurrentImage] = useState<string | null>(null);
 
   const handleBack = () => navigate("/");
+
+  const handleExport = async () => {
+    if (!currentImage) return;
+
+    const baseName = (project?.name || `planora-${id || "render"}`)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const fileName = `${baseName || "planora-render"}.png`;
+
+    const link = document.createElement("a");
+    let objectUrl: string | null = null;
+
+    if (currentImage.startsWith("data:")) {
+      link.href = currentImage;
+    } else {
+      const resolved = await fetchBlobFromUrl(currentImage);
+      if (resolved?.blob) {
+        objectUrl = URL.createObjectURL(resolved.blob);
+        link.href = objectUrl;
+      } else {
+        link.href = currentImage;
+      }
+    }
+
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+    }
+  };
 
   const runGeneration = async (item: DesignItem) => {
     if (!id || !item.sourceImage) return;
@@ -153,6 +193,7 @@ const VisualizerId = () => {
 
       <section className="content">
         <div className="panel">
+          
           <div className="panel-header">
             <div className="panel-meta">
               <p>Project</p>
@@ -175,7 +216,7 @@ const VisualizerId = () => {
 
               <Button
                 size="sm"
-                onClick={() => {}}
+                onClick={() => void handleExport()}
                 className="export"
                 disabled={!currentImage}
               >
@@ -253,6 +294,49 @@ const VisualizerId = () => {
                     Generating your 3D visualization
                   </span>
                 </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="panel compare">
+          <div className="panel-header">
+            <div className="panel-meta">
+              <p>Comparison</p>
+              <h3>Before and After</h3>
+            </div>
+            <div className="hint">Drag to compare</div>
+          </div>
+
+          <div className="compare-stage">
+            {project?.sourceImage && currentImage ? (
+              <ReactCompareSlider
+                defaultValue={50}
+                style={{ width: "100%", height: "auto" }}
+                itemOne={
+                  <ReactCompareSliderImage
+                    src={project.sourceImage}
+                    alt="before"
+                    className="compare-img"
+                  />
+                }
+                itemTwo={
+                  <ReactCompareSliderImage
+                    src={currentImage || project.renderedImage || undefined}
+                    alt="after"
+                    className="compare-img"
+                  />
+                }
+              />
+            ) : (
+              <div className="compare-fallback">
+                {project?.sourceImage && (
+                  <img
+                    src={project.sourceImage}
+                    alt="before"
+                    className="compare-img"
+                  />
+                )}
               </div>
             )}
           </div>
