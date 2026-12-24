@@ -6,6 +6,7 @@ import Navbar from "../../components/Navbar";
 import Button from "../../components/ui/Button";
 import Upload from "../../components/Upload";
 import { MAX_UPLOAD_SIZE_MB } from "../../lib/constants";
+import { DEMO_PROJECTS, isDemoProjectId } from "../../lib/demos";
 import { createProject, getProjects } from "../../lib/puter.actions";
 
 export function meta({}: Route.MetaArgs) {
@@ -75,6 +76,9 @@ export default function Home() {
     void fetchProjects();
   }, []);
 
+  const displayedProjects = [...projects, ...DEMO_PROJECTS];
+  const primaryDemoId = DEMO_PROJECTS[0]?.id;
+
   return (
     <div className="home">
       <Navbar />
@@ -100,7 +104,14 @@ export default function Home() {
             <ArrowRight className="icon" strokeWidth={1.75} />
           </a>
 
-          <Button variant="outline" size="lg" className="demo">
+          <Button
+            variant="outline"
+            size="lg"
+            className="demo"
+            onClick={() => {
+              if (primaryDemoId) navigate(`/visualizer/${primaryDemoId}`);
+            }}
+          >
             Watch Demo
           </Button>
         </div>
@@ -135,14 +146,18 @@ export default function Home() {
           </div>
 
           <div className="projects-grid">
-            {projects.length === 0 ? (
-              <div className="empty">
-                No projects yet. Upload a floor plan above to create your first
-                visualization.
-              </div>
-            ) : (
-              projects.map(
-                ({ id, name, renderedImage, sourceImage, timestamp }) => (
+            {displayedProjects.map(
+              ({
+                id,
+                name,
+                renderedImage,
+                sourceImage,
+                timestamp,
+                sharedBy,
+              }) => {
+                const isDemo = isDemoProjectId(id);
+
+                return (
                   <article
                     key={id}
                     className="project-card group"
@@ -163,7 +178,7 @@ export default function Home() {
                       />
 
                       <div className="badge">
-                        <span>Community</span>
+                        <span>{isDemo ? "Demo" : "Community"}</span>
                       </div>
                     </div>
 
@@ -174,10 +189,15 @@ export default function Home() {
                         <div className="meta">
                           <Clock size={12} strokeWidth={1.75} />
                           <span>
-                            {new Date(timestamp).toLocaleDateString()}
+                            {new Date(timestamp).toLocaleDateString("en-US", {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                              timeZone: "UTC",
+                            })}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>By Planora</span>
+                          <span>By {sharedBy || "Planora"}</span>
                         </div>
                       </div>
 
@@ -186,8 +206,8 @@ export default function Home() {
                       </div>
                     </div>
                   </article>
-                ),
-              )
+                );
+              },
             )}
           </div>
         </div>

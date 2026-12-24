@@ -14,6 +14,7 @@ import {
 } from "react-compare-slider";
 import Button from "../../components/ui/Button";
 import { generate3DView } from "../../lib/ai.action";
+import { getDemoProjectById, isDemoProjectId } from "../../lib/demos";
 import { createProject, getProjectById } from "../../lib/puter.actions";
 import { fetchBlobFromUrl } from "../../lib/utils";
 
@@ -117,12 +118,23 @@ const VisualizerId = () => {
     }
   };
 
+  const isDemo = isDemoProjectId(id);
+
   useEffect(() => {
     let isMounted = true;
 
     const loadProject = async () => {
       if (!id) {
         setIsProjectLoading(false);
+        return;
+      }
+
+      const demoProject = getDemoProjectById(id);
+      if (demoProject) {
+        setProject(demoProject);
+        setCurrentImage(demoProject.renderedImage || null);
+        setIsProjectLoading(false);
+        hasInitialGenerated.current = true;
         return;
       }
 
@@ -196,13 +208,17 @@ const VisualizerId = () => {
           
           <div className="panel-header">
             <div className="panel-meta">
-              <p>Project</p>
+              <p>{isDemo ? "Interactive Demo" : "Project"}</p>
               <h2>{project?.name || `Residence ${id}`}</h2>
-              <p className="note">Created by You</p>
+              <p className="note">
+                {isDemo
+                  ? `Showcase by ${project?.sharedBy || "Planora Studio"}`
+                  : "Created by You"}
+              </p>
             </div>
 
             <div className="panel-actions">
-              {project?.sourceImage && (
+              {project?.sourceImage && !isDemo && (
                 <Button
                   variant="secondary"
                   size="sm"
