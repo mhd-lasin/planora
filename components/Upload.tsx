@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import { useOutletContext } from "react-router";
-import { CheckCircle2, ImageIcon, UploadIcon } from "lucide-react";
+import { CheckCircle2, ImageIcon, LogIn, UploadIcon } from "lucide-react";
+import Button from "./ui/Button";
 import {
   ACCEPTED_IMAGE_EXTENSIONS,
   MAX_UPLOAD_SIZE_BYTES,
@@ -52,9 +53,17 @@ const Upload = ({ onComplete }: UploadProps) => {
   const operationIdRef = useRef(0);
   const dragCounterRef = useRef(0);
 
-  const { isSignedIn } = useOutletContext<AuthContext>();
+  const { isSignedIn, signIn } = useOutletContext<AuthContext>();
   const isSignedInRef = useRef(isSignedIn);
   isSignedInRef.current = isSignedIn;
+
+  const handleSignIn = async () => {
+    try {
+      await signIn();
+    } catch (e) {
+      console.error("Puter sign in failed:", e);
+    }
+  };
 
   const cancelActiveUpload = () => {
     operationIdRef.current += 1;
@@ -232,15 +241,16 @@ const Upload = ({ onComplete }: UploadProps) => {
           onDrop={handleDrop}
           aria-disabled={!isSignedIn}
         >
-          <input
-            type="file"
-            className="drop-input"
-            accept={ACCEPTED_IMAGE_EXTENSIONS}
-            disabled={!isSignedIn}
-            aria-labelledby={promptId}
-            aria-describedby={helpId}
-            onChange={handleChange}
-          />
+          {isSignedIn && (
+            <input
+              type="file"
+              className="drop-input"
+              accept={ACCEPTED_IMAGE_EXTENSIONS}
+              aria-labelledby={promptId}
+              aria-describedby={helpId}
+              onChange={handleChange}
+            />
+          )}
 
           <div className="drop-content">
             <div className="drop-icon">
@@ -249,14 +259,29 @@ const Upload = ({ onComplete }: UploadProps) => {
 
             <p id={promptId}>
               {!isSignedIn
-                ? "Sign in or sign up with Puter to upload"
+                ? "Sign in with Puter to upload your floor plan"
                 : isDragging
                   ? "Drop your floor plan to upload"
                   : "Click to upload or just drag and drop"}
             </p>
             <p id={helpId} className="help" aria-live="polite">
-              {error ?? `Maximum file size ${MAX_UPLOAD_SIZE_MB} MB.`}
+              {!isSignedIn
+                ? "Free Puter account required for AI 3D renders — or try the demo below."
+                : (error ?? `Maximum file size ${MAX_UPLOAD_SIZE_MB} MB.`)}
             </p>
+
+            {!isSignedIn && (
+              <div className="mt-4 pointer-events-auto">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void handleSignIn()}
+                >
+                  <LogIn className="w-3.5 h-3.5 mr-2" />
+                  Sign in with Puter
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       ) : (

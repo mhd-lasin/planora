@@ -14,7 +14,11 @@ import {
 } from "react-compare-slider";
 import Button from "../../components/ui/Button";
 import { generate3DView } from "../../lib/ai.action";
-import { getDemoProjectById, isDemoProjectId } from "../../lib/demos";
+import {
+  DEMO_PROJECTS,
+  getDemoProjectById,
+  isDemoProjectId,
+} from "../../lib/demos";
 import { createProject, getProjectById } from "../../lib/puter.actions";
 import { fetchBlobFromUrl } from "../../lib/utils";
 
@@ -256,15 +260,25 @@ const VisualizerId = () => {
                 <AlertCircle className="w-4 h-4 text-primary shrink-0" />
                 <span>3D render failed: {errorMessage}</span>
               </div>
-              {project && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void runGeneration(project)}
-                >
-                  Try Again
-                </Button>
-              )}
+              <div className="flex items-center gap-2">
+                {DEMO_PROJECTS[0] && (
+                  <Link
+                    to={`/visualizer/${DEMO_PROJECTS[0].id}`}
+                    className="btn btn--secondary btn--sm"
+                  >
+                    View Interactive Demo
+                  </Link>
+                )}
+                {project && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void runGeneration(project)}
+                  >
+                    Try Again
+                  </Button>
+                )}
+              </div>
             </div>
           )}
 
