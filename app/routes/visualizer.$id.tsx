@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useNavigate, useOutletContext, useParams } from "react-router";
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,11 +10,7 @@ import {
 } from "lucide-react";
 import Button from "../../components/ui/Button";
 import { generate3DView } from "../../lib/ai.action";
-import { isHostedUrl } from "../../lib/utils";
-
-const isDisplayableImageUrl = (value: unknown): value is string =>
-  typeof value === "string" &&
-  (isHostedUrl(value) || /^data:image\/(png|jpeg);base64,/i.test(value));
+import { createProject, getProjectById } from "../../lib/puter.actions";
 
 const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) return error.message;
@@ -26,40 +22,50 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 const VisualizerId = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const { initialImage, initialRender, name } =
-    (location.state as VisualizerLocationState | null) || {};
-
-  const safeInitialImage = isDisplayableImageUrl(initialImage)
-    ? initialImage
-    : null;
-  const safeInitialRender = isDisplayableImageUrl(initialRender)
-    ? initialRender
-    : null;
+  const { userId } = useOutletContext<AuthContext>();
 
   const hasInitialGenerated = useRef(false);
 
+  const [project, setProject] = useState<DesignItem | null>(null);
+  const [isProjectLoading, setIsProjectLoading] = useState(true);
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [currentImage, setCurrentImage] = useState<string | null>(
-    safeInitialRender,
-  );
+  const [currentImage, setCurrentImage] = useState<string | null>(null);
 
   const handleBack = () => navigate("/");
 
-  const runGeneration = async () => {
-    if (!safeInitialImage) return;
+  const runGeneration = async (item: DesignItem) => {
+    if (!id || !item.sourceImage) return;
 
     try {
       setErrorMessage(null);
       setIsProcessing(true);
-      const result = await generate3DView({ sourceImage: safeInitialImage });
+      const result = await generate3DView({ sourceImage: item.sourceImage });
 
       if (result.renderedImage) {
         setCurrentImage(result.renderedImage);
 
-        // Update the project with the rendered image.
+        const updatedItem: DesignItem = {
+          ...item,
+          renderedImage: result.renderedImage,
+          renderedPath: result.renderedPath,
+          timestamp: Date.now(),
+          ownerId: item.ownerId ?? userId ?? null,
+          isPublic: item.isPublic ?? false,
+        };
+
+        const saved = await createProject({
+          item: updatedItem,
+          visibility: "private",
+        });
+
+        if (saved) {
+          setProject(saved);
+          setCurrentImage(saved.renderedImage || result.renderedImage);
+        }
       } else {
         setErrorMessage("The AI model returned an empty image. Try again.");
       }
@@ -72,17 +78,51 @@ const VisualizerId = () => {
   };
 
   useEffect(() => {
-    if (!safeInitialImage || hasInitialGenerated.current) return;
+    let isMounted = true;
 
-    if (safeInitialRender) {
-      setCurrentImage(safeInitialRender);
+    const loadProject = async () => {
+      if (!id) {
+        setIsProjectLoading(false);
+        return;
+      }
+
+      setIsProjectLoading(true);
+
+      const fetchedProject = await getProjectById({ id });
+
+      if (!isMounted) return;
+
+      setProject(fetchedProject);
+      setCurrentImage(fetchedProject?.renderedImage || null);
+      setIsProjectLoading(false);
+      hasInitialGenerated.current = false;
+    };
+
+    void loadProject();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (
+      isProjectLoading ||
+      hasInitialGenerated.current ||
+      !project?.sourceImage
+    ) {
+      return;
+    }
+
+    if (project.renderedImage) {
+      setCurrentImage(project.renderedImage);
       hasInitialGenerated.current = true;
       return;
     }
 
     hasInitialGenerated.current = true;
-    void runGeneration();
-  }, [safeInitialImage, safeInitialRender]);
+    void runGeneration(project);
+  }, [project, isProjectLoading]);
 
   return (
     <div className="visualizer">
@@ -116,16 +156,16 @@ const VisualizerId = () => {
           <div className="panel-header">
             <div className="panel-meta">
               <p>Project</p>
-              <h2>{name || "Untitled Project"}</h2>
+              <h2>{project?.name || `Residence ${id}`}</h2>
               <p className="note">Created by You</p>
             </div>
 
             <div className="panel-actions">
-              {safeInitialImage && (
+              {project?.sourceImage && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => void runGeneration()}
+                  onClick={() => void runGeneration(project)}
                   disabled={isProcessing}
                 >
                   <RefreshCcw className="w-4 h-4 mr-2" />
@@ -159,13 +199,15 @@ const VisualizerId = () => {
                 <AlertCircle className="w-4 h-4 text-primary shrink-0" />
                 <span>3D render failed: {errorMessage}</span>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void runGeneration()}
-              >
-                Try Again
-              </Button>
+              {project && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void runGeneration(project)}
+                >
+                  Try Again
+                </Button>
+              )}
             </div>
           )}
 
@@ -178,17 +220,21 @@ const VisualizerId = () => {
               />
             ) : (
               <div className="render-placeholder">
-                {safeInitialImage ? (
+                {isProjectLoading ? (
+                  <div className="p-10 text-center text-xs font-mono uppercase tracking-[0.14em] text-ink-subtle">
+                    Loading project ...
+                  </div>
+                ) : project?.sourceImage ? (
                   <img
-                    src={safeInitialImage}
+                    src={project.sourceImage}
                     alt="Original"
                     className="render-fallback"
                   />
                 ) : (
                   <div className="p-10 text-center">
                     <p className="text-sm text-ink-muted mb-4">
-                      No floor plan is attached to this session. Upload a JPG or
-                      PNG from the home page to generate a 3D visualization.
+                      Project not found. Upload a JPG or PNG floor plan from the
+                      home page to generate a 3D visualization.
                     </p>
                     <Link to="/" className="btn btn--primary btn--sm">
                       Upload Floor Plan
