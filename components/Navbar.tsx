@@ -3,10 +3,10 @@ import Button from "./ui/Button";
 import { useOutletContext } from "react-router";
 
 const NAV_LINKS = [
-  { label: "Product", href: "#product" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Community", href: "#community" },
-  { label: "Enterprise", href: "#enterprise" },
+  { label: "Projects", href: "#projects" },
+  { label: "Features", href: "#features" },
+  { label: "Workflow", href: "#workflow" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 const Navbar = () => {

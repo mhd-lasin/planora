@@ -503,12 +503,10 @@
             .upload-shell {
                 @apply w-full max-w-5xl mx-auto relative rounded-2xl overflow-hidden border border-teal-800/15 p-6 md:p-14 flex items-center justify-center min-h-96 shadow-hairline;
 
-                background: linear-gradient(
-                    180deg,
-                    rgba(186, 224, 214, 0.6) 0%,
-                    rgba(222, 238, 233, 0.45) 55%,
-                    rgba(248, 250, 249, 0.9) 100%
-                );
+                background: linear-gradient(180deg,
+                        rgba(186, 224, 214, 0.6) 0%,
+                        rgba(222, 238, 233, 0.45) 55%,
+                        rgba(248, 250, 249, 0.9) 100%);
 
                 .grid-overlay {
                     @apply absolute inset-0 pointer-events-none;
@@ -592,6 +590,10 @@
                                     @apply text-[10px] font-mono font-medium uppercase tracking-[0.14em] text-foreground;
                                 }
                             }
+
+                            .delete-btn {
+                                @apply absolute top-3 right-3 w-8 h-8 rounded-md bg-background/90 backdrop-blur-sm border border-line text-ink-muted hover:text-red-700 hover:border-red-300 hover:bg-red-50 flex items-center justify-center transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed z-10;
+                            }
                         }
 
                         .card-body {
@@ -636,6 +638,198 @@
                     .empty {
                         @apply col-span-full rounded-lg border border-dashed border-line-strong bg-background p-12 text-center text-xs font-mono uppercase tracking-[0.12em] text-ink-subtle;
                     }
+                }
+            }
+        }
+
+        .studio-section {
+            @apply py-24 bg-background border-b border-line;
+
+            .section-inner {
+                @apply max-w-7xl mx-auto px-6;
+
+                .section-head {
+                    @apply flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-line gap-6;
+
+                    .copy {
+                        @apply max-w-2xl;
+
+                        .eyebrow {
+                            @apply text-[11px] font-mono uppercase tracking-[0.16em] text-primary mb-2.5;
+                        }
+
+                        h2 {
+                            @apply text-4xl md:text-5xl font-serif font-normal text-foreground mb-3;
+                        }
+
+                        p {
+                            @apply text-ink-muted text-base leading-relaxed;
+                        }
+                    }
+                }
+
+                .features-grid {
+                    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6;
+
+                    .feature-card {
+                        @apply bg-surface border border-line rounded-xl p-6 shadow-hairline hover:border-line-strong transition-colors duration-200 flex flex-col;
+
+                        .feature-top {
+                            @apply flex items-center justify-between mb-6;
+
+                            .feature-index {
+                                @apply text-[11px] font-mono tracking-[0.16em] text-ink-subtle;
+                            }
+
+                            .feature-icon {
+                                @apply w-9 h-9 rounded-md bg-primary-soft border border-primary/15 text-primary flex items-center justify-center;
+                            }
+                        }
+
+                        h3 {
+                            @apply text-2xl font-serif font-normal text-foreground mb-2;
+                        }
+
+                        p {
+                            @apply text-sm text-ink-muted leading-relaxed;
+                        }
+                    }
+                }
+            }
+        }
+
+        .workflow-section {
+            @apply py-24 bg-surface border-b border-line;
+
+            .section-inner {
+                @apply max-w-7xl mx-auto px-6;
+
+                .section-head {
+                    @apply flex flex-col md:flex-row md:items-end justify-between mb-14 pb-6 border-b border-line gap-6;
+
+                    .copy {
+                        @apply max-w-2xl;
+
+                        .eyebrow {
+                            @apply text-[11px] font-mono uppercase tracking-[0.16em] text-primary mb-2.5;
+                        }
+
+                        h2 {
+                            @apply text-4xl md:text-5xl font-serif font-normal text-foreground mb-3;
+                        }
+
+                        p {
+                            @apply text-ink-muted text-base leading-relaxed;
+                        }
+                    }
+                }
+
+                .workflow-grid {
+                    @apply grid grid-cols-1 md:grid-cols-3 gap-8;
+
+                    .workflow-step {
+                        @apply relative pt-6 border-t border-line-strong;
+
+                        .step-tag {
+                            @apply inline-block text-[10px] font-mono uppercase tracking-[0.16em] text-primary mb-3;
+                        }
+
+                        h3 {
+                            @apply text-2xl font-serif font-normal text-foreground mb-2.5;
+                        }
+
+                        p {
+                            @apply text-sm text-ink-muted leading-relaxed;
+                        }
+                    }
+                }
+            }
+        }
+
+        .faq-section {
+            @apply py-24 bg-background border-b border-line;
+
+            .section-inner {
+                @apply max-w-7xl mx-auto px-6;
+
+                .faq-layout {
+                    @apply grid grid-cols-1 lg:grid-cols-12 gap-12;
+
+                    .faq-intro {
+                        @apply lg:col-span-4;
+
+                        .eyebrow {
+                            @apply text-[11px] font-mono uppercase tracking-[0.16em] text-primary mb-2.5;
+                        }
+
+                        h2 {
+                            @apply text-4xl md:text-5xl font-serif font-normal text-foreground mb-3;
+                        }
+
+                        p {
+                            @apply text-sm text-ink-muted leading-relaxed;
+                        }
+                    }
+
+                    .faq-list {
+                        @apply lg:col-span-8 divide-y divide-line border-t border-b border-line;
+
+                        .faq-item {
+                            @apply py-5;
+
+                            .faq-trigger {
+                                @apply w-full flex items-center justify-between gap-4 text-left text-lg md:text-xl font-serif font-normal text-foreground hover:text-primary transition-colors cursor-pointer;
+
+                                .faq-chevron {
+                                    @apply text-ink-subtle shrink-0 transition-transform duration-200;
+                                }
+                            }
+
+                            &.is-open .faq-trigger .faq-chevron {
+                                @apply rotate-180 text-primary;
+                            }
+
+                            .faq-answer {
+                                @apply mt-3 pr-8 text-sm text-ink-muted leading-relaxed;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        .site-footer {
+            @apply py-12 bg-surface;
+
+            .footer-inner {
+                @apply max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between gap-6;
+
+                .footer-brand {
+                    @apply flex items-center gap-3;
+
+                    .logo-mark {
+                        @apply w-8 h-8 rounded-md bg-foreground text-background flex items-center justify-center;
+                    }
+
+                    .name {
+                        @apply block text-xl font-serif font-normal text-foreground leading-none;
+                    }
+
+                    .tagline {
+                        @apply text-xs text-ink-subtle mt-1;
+                    }
+                }
+
+                .footer-links {
+                    @apply flex flex-wrap items-center gap-6;
+
+                    a {
+                        @apply text-xs font-mono uppercase tracking-[0.12em] text-ink-muted hover:text-foreground transition-colors;
+                    }
+                }
+
+                .footer-meta {
+                    @apply text-[11px] font-mono uppercase tracking-[0.12em] text-ink-subtle;
                 }
             }
         }
