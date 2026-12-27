@@ -80,7 +80,10 @@ export async function fetchAsDataUrl(url: string): Promise<string> {
   });
 }
 
-export const generate3DView = async ({ sourceImage }: Generate3DViewParams) => {
+export const generate3DView = async ({
+  sourceImage,
+  quality = "512",
+}: Generate3DViewParams) => {
   const dataUrl = sourceImage.startsWith("data:")
     ? sourceImage
     : await fetchAsDataUrl(sourceImage);
@@ -108,7 +111,7 @@ export const generate3DView = async ({ sourceImage }: Generate3DViewParams) => {
           // Pass full data URI so Puter auto-stages images over 1 MiB
           input_image: dataUrl,
           input_image_mime_type: mimeType,
-          quality: "1K",
+          quality,
         },
         PUTER_TEST_MODE,
       );

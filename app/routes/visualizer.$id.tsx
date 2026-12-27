@@ -42,6 +42,7 @@ const VisualizerId = () => {
   const [isProjectLoading, setIsProjectLoading] = useState(true);
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [renderQuality, setRenderQuality] = useState<RenderQuality>("512");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentImage, setCurrentImage] = useState<string | null>(null);
 
@@ -82,13 +83,19 @@ const VisualizerId = () => {
     }
   };
 
-  const runGeneration = async (item: DesignItem) => {
+  const runGeneration = async (
+    item: DesignItem,
+    quality: RenderQuality = renderQuality,
+  ) => {
     if (!id || !item.sourceImage) return;
 
     try {
       setErrorMessage(null);
       setIsProcessing(true);
-      const result = await generate3DView({ sourceImage: item.sourceImage });
+      const result = await generate3DView({
+        sourceImage: item.sourceImage,
+        quality,
+      });
 
       if (result.renderedImage) {
         setCurrentImage(result.renderedImage);
@@ -223,15 +230,42 @@ const VisualizerId = () => {
 
             <div className="panel-actions">
               {project?.sourceImage && !isDemo && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void runGeneration(project)}
-                  disabled={isProcessing}
-                >
-                  <RefreshCcw className="w-4 h-4 mr-2" />
-                  {currentImage ? "Regenerate" : "Retry Render"}
-                </Button>
+                <>
+                  <div
+                    className="quality-toggle"
+                    role="group"
+                    aria-label="Render quality"
+                  >
+                    <button
+                      type="button"
+                      className={renderQuality === "512" ? "is-active" : ""}
+                      onClick={() => setRenderQuality("512")}
+                      disabled={isProcessing}
+                      aria-pressed={renderQuality === "512"}
+                    >
+                      Draft · 512
+                    </button>
+                    <button
+                      type="button"
+                      className={renderQuality === "1K" ? "is-active" : ""}
+                      onClick={() => setRenderQuality("1K")}
+                      disabled={isProcessing}
+                      aria-pressed={renderQuality === "1K"}
+                    >
+                      HD · 1K
+                    </button>
+                  </div>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void runGeneration(project, renderQuality)}
+                    disabled={isProcessing}
+                  >
+                    <RefreshCcw className="w-4 h-4 mr-2" />
+                    {currentImage ? "Regenerate" : "Retry Render"}
+                  </Button>
+                </>
               )}
 
               <Button
@@ -321,7 +355,8 @@ const VisualizerId = () => {
                   <RefreshCcw className="spinner" />
                   <span className="title">Rendering ...</span>
                   <span className="subtitle">
-                    Generating your 3D visualization
+                    Generating your 3D visualization (
+                    {renderQuality === "512" ? "Draft · 512" : "HD · 1K"})
                   </span>
                 </div>
               </div>

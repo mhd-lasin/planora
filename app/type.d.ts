@@ -121,7 +121,10 @@ interface CreateProjectParams {
     visibility?: "private" | "public";
 }
 
+type RenderQuality = "512" | "1K";
+
 interface Generate3DViewParams {
     sourceImage: string;
     projectId?: string | null;
+    quality?: RenderQuality;
 }
