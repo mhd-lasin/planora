@@ -206,4 +206,4 @@ Open `http://localhost:5173`.
 
 ## Author
 
-Built by **Muhammed Lasin** — [@mhd-lasin](https://github.com/mhd-lasin)
+Built by **Lasin** — [@mhd-lasin](https://github.com/mhd-lasin)
