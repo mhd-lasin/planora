@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#101916"/>
+  <!-- Subtle architectural cube matching Planora Navbar logo mark -->
+  <polygon points="32,14 48,23 32,32 16,23" fill="#0f766e" stroke="#f2f4f3" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="16,23 32,32 32,50 16,41" fill="none" stroke="#f2f4f3" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="48,23 32,32 32,50 48,41" fill="rgba(15, 118, 110, 0.35)" stroke="#f2f4f3" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
